@@ -28,7 +28,18 @@ func main() {
 		os.Exit(1)
 	}
 	//close when function ends
-	//close when function ends
 	defer resp.Body.Close()
+	//print code
 	fmt.Println(resp.StatusCode)
+
+	headers := []string{"Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options"}
+	//goes through each header and asks for a response
+	for _, h := range headers {
+		value := resp.Header.Get(h)
+		if value == "" {
+			fmt.Println("missing", h)
+		} else {
+			fmt.Println("present", h, value)
+		}
+	}
 }
