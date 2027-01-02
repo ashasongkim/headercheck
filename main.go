@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"      //for printing
 	"net/http" //talking to websites
 	"os"       //operating system(args)
 	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	//for API call
 )
 
 func main() {
@@ -42,4 +46,26 @@ func main() {
 			fmt.Println("present", h, value)
 		}
 	}
+	//connects to Claude, reads your key automatically
+	ai := anthropic.NewClient()
+
+	//send one message
+	msg, err := ai.Messages.New(context.TODO(), anthropic.MessageNewParams{
+		Model:     "claude-haiku-5-5",
+		MaxTokens: 1024,
+		Messages: []anthropic.MessageParam{
+			anthropic.NewUserMessage(anthropic.NewTextBlock("Say hello in one sentence.")),
+		},
+	})
+
+	if err != nil {
+		fmt.Println("error", err)
+		os.Exit(1)
+	}
+	for _, block := range msg.Content { // 2. print reply
+		if text, ok := block.AsAny().(anthropic.TextBlock); ok {
+			fmt.Println(text.Text)
+		}
+	}
+
 }
